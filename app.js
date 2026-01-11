@@ -1,0 +1,61 @@
+require('dotenv').config(); // Load environmet variables
+var createError = require('http-errors');
+var express = require('express');
+var path = require('path');
+var cookieParser = require('cookie-parser');
+var logger = require('morgan');
+const connectDB = require("./app_api/models/db")
+connectDB(); //connect to MongoDB
+var cors = require('cors')
+
+// route app_api
+const ruanganRouterAPI = require("./app_api/routes/ruangan")
+const daftarPegawaiRouterAPI = require("./app_api/routes/daftarPegawai")
+const daftarTamuRouterAPI = require("./app_api/routes/daftarTamu")
+const authRouterAPI = require("./app_api/routes/auth")
+
+
+// // route app_server
+// var indexRouter = require('./app_server/routes/index');
+// var usersRouter = require('./app_server/routes/users');
+
+var app = express();
+app.use(cors())
+
+// view engine setup
+// app.set('views', path.join(__dirname,'app_server','views'));
+// app.set('view engine', 'ejs');
+
+app.use(logger('dev'));
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
+app.use(express.static(path.join(__dirname, 'public')));
+
+
+// app.use('/', indexRouter);
+// app.use('/users', usersRouter);
+app.use('/api/ruangan',ruanganRouterAPI);
+app.use('/api/daftarTamu',daftarTamuRouterAPI);
+app.use('/api/daftarPegawai',daftarPegawaiRouterAPI);
+app.use('/api/auth', authRouterAPI);
+
+// catch 404 and forward to error handler
+app.use(function(req, res, next) {
+  next(createError(404));
+});
+
+// error handler
+app.use(function(err, req, res, next) {
+  // set locals, only providing error in development
+  res.locals.message = err.message;
+  res.locals.error = req.app.get('env') === 'development' ? err : {};
+
+  // return json error instead of rendering view
+  res.status(err.status || 500).json({
+    message: err.message,
+    error: req.app.get('env') === 'development' ? err : {}
+  });
+});
+
+module.exports = app;
